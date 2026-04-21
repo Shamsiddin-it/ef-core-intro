@@ -6,9 +6,14 @@ public class UserService(ApplicationDbContext dbContext) : IUserService
 {
     private readonly ApplicationDbContext context = dbContext;
 
-    public async Task<ApiResponse<string>> AddUserAsync(User user)
+    public async Task<ApiResponse<string>> AddUserAsync(CreateUserDto user)
     {
-        await context.Users.AddAsync(user);
+        var new_user = new User()
+        {
+            Username = user.Username,
+            Age = user.Age
+        };
+        await context.Users.AddAsync(new_user);
         var r = await context.SaveChangesAsync();
         return new ApiResponse<string>(HttpStatusCode.OK, "Added successfully!");
     }
@@ -27,10 +32,16 @@ public class UserService(ApplicationDbContext dbContext) : IUserService
         return new ApiResponse<User>(HttpStatusCode.OK, "User with given id", user ?? new());
     }
 
-    public async Task<ApiResponse<List<User>>> GetUsersAsync()
+    public async Task<ApiResponse<List<UserDto>>> GetUsersAsync()
     {
         var users = await context.Users.ToListAsync();
-        return new ApiResponse<List<User>>(HttpStatusCode.OK, "list of users", users);
+        var list = users.Select(x=>new UserDto()
+        {
+            Id = x.Id,
+            Username = x.Username,
+            Age = x.Age
+        }).ToList();
+        return new ApiResponse<List<UserDto>>(HttpStatusCode.OK, "list of users", list);
     }
 
     public async Task<ApiResponse<string>> UpdateUserAsync(User user)

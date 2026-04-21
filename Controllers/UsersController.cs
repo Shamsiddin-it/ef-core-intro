@@ -7,13 +7,13 @@ public class UsersController(IUserService userService): ControllerBase
     private readonly IUserService service = userService;
     
     [HttpPost]
-    public async Task<ApiResponse<string>> AddUserAsync(User user)
+    public async Task<ApiResponse<string>> AddUserAsync(CreateUserDto user)
     {
         return await service.AddUserAsync(user);
     }
 
     [HttpGet]
-    public async Task<ApiResponse<List<User>>> GetUsersAsync()
+    public async Task<ApiResponse<List<UserDto>>> GetUsersAsync()
     {
         return await service.GetUsersAsync();
     }
